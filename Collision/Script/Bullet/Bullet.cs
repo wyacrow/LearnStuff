@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 
 public class Bullet : PoolObject
 {
@@ -31,7 +32,7 @@ public class Bullet : PoolObject
         {
             // do sth
             Debug.Log("hit player");
-            ObjectManager.instance.RemoveObj(gameObject);
+            ObjectPoolManager.Instance.ReturnObject(gameObject);
             //Destroy(gameObject);
         }
     }
@@ -40,7 +41,7 @@ public class Bullet : PoolObject
     {
         //Destroy(gameObject);
         Debug.Log("Bullet returned");
-        ObjectManager.instance.RemoveObj(gameObject);
+        ObjectPoolManager.Instance.GetObject(gameObject);
     }
 
 }

@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 using Unity.VisualScripting;
 using UnityEngine;
+using Utils;
 
 public class Launcher : MonoBehaviour
 {
@@ -26,7 +28,7 @@ public class Launcher : MonoBehaviour
         if (shootTimer > GlobalManager.instance.ShootGap)
         {
             //GameObject bullet = Instantiate(bulletPrefab);
-            GameObject bullet = ObjectManager.instance.FetchObj(bulletPrefab);
+            GameObject bullet = ObjectPoolManager.Instance.GetObject(bulletPrefab);
             Vector3 dir = shootTransform.position - transform.position;
             dir.Normalize();
             float y = Mathf.Sign(dir.y);
