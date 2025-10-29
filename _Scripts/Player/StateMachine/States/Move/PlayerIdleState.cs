@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 [CreateAssetMenu(fileName = "PlayerIdleState", menuName = "PlayerStates/Idle")]
 [Serializable]
 public class PlayerIdleState : PlayerMoveState
@@ -9,9 +10,21 @@ public class PlayerIdleState : PlayerMoveState
     public override void Enter()
     {
         base.Enter();
-        player.anim.Play("Idle");
+        player.anim.SetBool("isMoving", false);
     }
 
+    public override void AddCallback()
+    {
+        base.AddCallback();
+        InputHandler.Instance.moveStartCallback += ToWalkState;
+        InputHandler.Instance.dashStartCallback += StateCheckDash;
+    }
+    public override void RemoveCallback()
+    {
+        base.RemoveCallback();
+        InputHandler.Instance.dashStartCallback -= StateCheckDash;
+        InputHandler.Instance.moveStartCallback -= ToWalkState;
+    }
     public override void Exit()
     {
         base.Exit();
@@ -23,18 +36,31 @@ public class PlayerIdleState : PlayerMoveState
     public override void LogicUpdate()
     {
         base.LogicUpdate();
-        if (InputHandler.Instance.isMoving)
-        {
-            stateMachine.ChangeState(stateMachine.GetState("Walk"));
-        }
-    }
-    public override void OnAnimationExitEvent()
-    {
-        base.OnAnimationExitEvent();
-    }
-    public override void OnAnimationTranslateEvent(IState state)
-    {
-        base.OnAnimationTranslateEvent(state);
     }
 
+    private void StateCheckDash()
+    {
+        TimerManager.Instance.StartTimer(.2f, CheckDash, "Dash check");
+    }
+
+    private void CheckDash()
+    {
+        if (InputHandler.Instance.dashFlag)
+        {
+            stateMachine.ChangeState(stateMachine.GetState("Dash"));
+        }
+        else
+        {
+            stateMachine.ChangeState(stateMachine.GetState("Run"));
+        }
+    }
+
+    #region inputCallbacks
+    private void ToWalkState()
+    {
+        stateMachine.ChangeState(stateMachine.GetState("Walk"));
+    }
+
+        
+    #endregion 
 }

@@ -6,7 +6,6 @@ public class Player : MonoBehaviour
 {
     public Animator anim;
     public Vector3 moveDir;
-    private float moveSpeed = 2f;
     private CharacterController characterController;
     [SerializeField]
     private PlayerMoveStateMachine playerMoveStateMachine;
@@ -20,8 +19,8 @@ public class Player : MonoBehaviour
     {
         playerMoveStateMachine.Update();
     }
-    public void DoMove()
+    public void DoMove(float velocity)
     {
-        characterController.Move(moveDir * Time.deltaTime * moveSpeed);
+        characterController.Move(moveDir * Time.deltaTime * velocity);
     }
 }

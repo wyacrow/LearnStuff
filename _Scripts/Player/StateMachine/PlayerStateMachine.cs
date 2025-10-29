@@ -22,7 +22,6 @@ public class PlayerStateMachine : StateMachine
 
     public PlayerState GetState(string name)
     {
-        Debug.Log(stateDic);
         if (stateDic.ContainsKey(name))
         {
             return stateDic[name];

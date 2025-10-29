@@ -9,17 +9,18 @@ public class PlayerState : ScriptableObject, IState
     public string stateName;
     protected Player player;
     protected PlayerStateMachine stateMachine;
-    public void Init(Player _player, PlayerStateMachine _stateMachine)
+    public virtual void Init(Player _player, PlayerStateMachine _stateMachine)
     {
         player = _player;
+        stateMachine = _stateMachine;
     }
     public virtual void Enter()
     {
-
+        AddCallback();
     }
     public virtual void Exit()
     {
-
+        RemoveCallback();
     }
 
     public virtual void FrameUpdate()
@@ -36,10 +37,20 @@ public class PlayerState : ScriptableObject, IState
     {
 
     }
-    
+
     public virtual void OnAnimationTranslateEvent(IState state)
     {
 
+    }
+    
+    public virtual void AddCallback()
+    {
+
+    }
+    
+    public virtual void RemoveCallback()
+    {
+        
     }
 
     private void OnValidate()

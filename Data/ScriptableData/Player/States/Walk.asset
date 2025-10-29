@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: Walk
   m_EditorClassIdentifier: 
   stateName: Walk
+  a: 1
+  walkSpeed: 2

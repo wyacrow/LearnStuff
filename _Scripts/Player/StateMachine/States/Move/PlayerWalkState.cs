@@ -2,14 +2,20 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 [CreateAssetMenu(fileName = "PlayerWalkState", menuName = "PlayerStates/Walk")]
 [Serializable]
 public class PlayerWalkState : PlayerMoveState
 {
+    // 刚进入走路状态加减速的效果
+    public float a = 2f;
+    public float walkSpeed = 2f;
+    private float currentSpeed = 0;
     public override void Enter()
     {
         base.Enter();
-        player.anim.Play("Walk");
+        player.anim.SetBool("isMoving", true);
+        Reset();
     }
 
     public override void Exit()
@@ -21,7 +27,8 @@ public class PlayerWalkState : PlayerMoveState
         base.FrameUpdate();
         SetPlayerMoveDirection();
         DoFreeRotate();
-        player.DoMove();
+        SpeedUp();
+        player.DoMove(currentSpeed);
     }
     public override void LogicUpdate()
     {
@@ -63,6 +70,20 @@ public class PlayerWalkState : PlayerMoveState
         targetDir.y = 0;
         targetDir.Normalize();
         player.moveDir = targetDir;
+    }
+
+    private void SpeedUp()
+    {
+        currentSpeed += a * Time.deltaTime;
+        if (currentSpeed > walkSpeed)
+        {
+            currentSpeed = walkSpeed;
+        }
+    }
+
+    private void Reset()
+    {
+        currentSpeed = 0;
     }
     #endregion
 }

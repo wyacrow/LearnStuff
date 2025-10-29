@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -32,7 +33,7 @@ public class InputHandler : Singleton<InputHandler>
 
     public bool dashFlag
     {
-        get => inputActions.Player.DASH.phase == InputActionPhase.Performed;
+        get => inputActions.Player.DASH.phase == InputActionPhase.Started;
     }
 
     public bool clicked
@@ -42,7 +43,7 @@ public class InputHandler : Singleton<InputHandler>
 
     public bool pressing
     {
-        get => inputActions.Mouse.PRESS.phase == InputActionPhase.Performed;
+        get => inputActions.Mouse.PRESS.phase == InputActionPhase.Started;
     }
     #endregion
     public bool isMouseOverUI
@@ -59,6 +60,10 @@ public class InputHandler : Singleton<InputHandler>
     void OnEnable()
     {
         inputActions?.Enable();
+        inputActions.Player.MOVE.performed += OnMove;
+        inputActions.Player.MOVE.canceled += OnStop;
+        inputActions.Player.DASH.performed += OnDash;
+        inputActions.Player.DASH.canceled += OnDashEnd;
     }
 
     void OnDisable()
@@ -80,5 +85,14 @@ public class InputHandler : Singleton<InputHandler>
         return lastPos;
     }
 
-
+    #region Callback
+    public Action moveStartCallback;
+    public Action moveEndCallback;
+    public Action dashStartCallback;
+    public Action dahsEndCallback;
+    private void OnMove(InputAction.CallbackContext context) => moveStartCallback?.Invoke();
+    private void OnStop(InputAction.CallbackContext context) => moveEndCallback?.Invoke();
+    private void OnDash(InputAction.CallbackContext context) => dashStartCallback?.Invoke();
+    private void OnDashEnd(InputAction.CallbackContext context) => dahsEndCallback?.Invoke();
+    #endregion
 }
