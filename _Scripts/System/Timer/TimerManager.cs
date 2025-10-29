@@ -57,16 +57,16 @@ namespace Utils
         public Timer StartTimer(float duration, Action callback, string name)
         {
             Timer timer = GetTimer(name);
-            timer.Initialize(duration, callback, false, () => ReturnTimer(timer), name);
             timer.gameObject.SetActive(true);
+            timer.Initialize(duration, callback, false, () => ReturnTimer(timer), name);
             return timer;
         }
 
         public Timer StartLoopTimer(float interval, Action callback, string name)
         {
             Timer timer = GetTimer(name);
-            timer.Initialize(interval, callback, true, () => ReturnTimer(timer), name);
             timer.gameObject.SetActive(true);
+            timer.Initialize(interval, callback, true, () => ReturnTimer(timer), name);
             return timer;
         }
 

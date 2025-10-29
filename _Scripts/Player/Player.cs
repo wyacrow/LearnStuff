@@ -6,21 +6,42 @@ public class Player : MonoBehaviour
 {
     public Animator anim;
     public Vector3 moveDir;
-    private CharacterController characterController;
+    private PlayerMoveController moveController;
     [SerializeField]
     private PlayerMoveStateMachine playerMoveStateMachine;
     void Start()
     {
-        characterController = GetComponent<CharacterController>();
+        moveController = GetComponent<PlayerMoveController>();
         anim = GetComponentInChildren<Animator>();
         playerMoveStateMachine.InitPlayer(this);
     }
     void Update()
     {
+        MoveControl();
+    }
+
+    public void OnAnimationExitEvent()
+    {
+        playerMoveStateMachine.currentState.OnAnimationExitEvent();
+    }
+    #region Frame Movement
+    private void MoveControl()
+    {
+        moveController.DoTranslation();
+        moveController.ResetFrameTranslation();
         playerMoveStateMachine.Update();
     }
-    public void DoMove(float velocity)
+    public void AddTranslation(float diredAmount)
     {
-        characterController.Move(moveDir * Time.deltaTime * velocity);
+        AddTranslation(moveDir * Time.deltaTime * diredAmount);
     }
+    public void AddTranslation(Vector3 amount)
+    {
+        moveController.AddTranslation(amount);
+    }
+    public void SetVelocityThreshold(float speed)
+    {
+        moveController.SetVelocityThreshold(speed);
+    }
+    #endregion
 }

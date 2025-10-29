@@ -33,7 +33,7 @@ public class InputHandler : Singleton<InputHandler>
 
     public bool dashFlag
     {
-        get => inputActions.Player.DASH.phase == InputActionPhase.Started;
+        get => inputActions.Player.DASH.phase == InputActionPhase.Performed;
     }
 
     public bool clicked
@@ -43,7 +43,7 @@ public class InputHandler : Singleton<InputHandler>
 
     public bool pressing
     {
-        get => inputActions.Mouse.PRESS.phase == InputActionPhase.Started;
+        get => inputActions.Mouse.PRESS.phase == InputActionPhase.Performed;
     }
     #endregion
     public bool isMouseOverUI

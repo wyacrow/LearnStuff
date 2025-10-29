@@ -23,6 +23,7 @@ public class OnAnimationExitEvent : StateMachineBehaviour
         player = animator.GetComponentInParent<Player>();
         if (player != null)
         {
+            player.OnAnimationExitEvent();
         }
     }
 

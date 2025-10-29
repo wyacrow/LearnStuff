@@ -11,11 +11,13 @@ public class PlayerWalkState : PlayerMoveState
     public float a = 2f;
     public float walkSpeed = 2f;
     private float currentSpeed = 0;
+    private bool hasTarget = false;
     public override void Enter()
     {
         base.Enter();
-        player.anim.SetBool("isMoving", true);
         Reset();
+        player.SetVelocityThreshold(walkSpeed);
+        SetMovingBool();
     }
 
     public override void Exit()
@@ -25,17 +27,31 @@ public class PlayerWalkState : PlayerMoveState
     public override void FrameUpdate()
     {
         base.FrameUpdate();
+        if (!hasTarget)
+            TargetlessMove();
+        else
+            TargetMove();
+    }
+    private void TargetlessMove()
+    {
         SetPlayerMoveDirection();
         DoFreeRotate();
         SpeedUp();
-        player.DoMove(currentSpeed);
+        player.AddTranslation(currentSpeed);
+    }
+    private void TargetMove()
+    {
+        player.anim.SetFloat("Horizontal", InputHandler.Instance.move.x, 0.4f, Time.deltaTime);
+        player.anim.SetFloat("Vertical", InputHandler.Instance.move.y, 0.4f, Time.deltaTime);
     }
     public override void LogicUpdate()
     {
         base.LogicUpdate();
-        if (!InputHandler.Instance.isMoving)
+        ToIdle();
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            stateMachine.ChangeState(stateMachine.GetState("Idle"));
+            hasTarget = !hasTarget;
+            player.anim.SetBool("hasTarget", hasTarget);
         }
     }
     public override void OnAnimationExitEvent()
@@ -48,29 +64,29 @@ public class PlayerWalkState : PlayerMoveState
     }
     
     #region Move Functions
-    private float inputAngle;
-    private float finalAngle;
-    private float currentVelocity;
-    private float smoothTime = 0.1f;
-    public void DoFreeRotate()
-    {
-        if (InputHandler.Instance.isMoving)
-        {
-            inputAngle = Mathf.Atan2(InputHandler.Instance.move.x,InputHandler.Instance.move.y) * Mathf.Rad2Deg + Camera.main.transform.eulerAngles.y;
-            finalAngle = Mathf.SmoothDampAngle(player.transform.localEulerAngles.y, inputAngle, ref currentVelocity, smoothTime);
-            player.transform.localEulerAngles = new Vector3(0, finalAngle, 0);
-        }
-    }
+    // protected float inputAngle;
+    // protected float finalAngle;
+    // protected float currentVelocity;
+    // protected float smoothTime = 0.1f;
+    // protected void DoFreeRotate()
+    // {
+    //     if (InputHandler.Instance.isMoving)
+    //     {
+    //         inputAngle = Mathf.Atan2(InputHandler.Instance.move.x,InputHandler.Instance.move.y) * Mathf.Rad2Deg + Camera.main.transform.eulerAngles.y;
+    //         finalAngle = Mathf.SmoothDampAngle(player.transform.localEulerAngles.y, inputAngle, ref currentVelocity, smoothTime);
+    //         player.transform.localEulerAngles = new Vector3(0, finalAngle, 0);
+    //     }
+    // }
 
-    private void SetPlayerMoveDirection()
-    {
-        Vector3 targetDir = Vector3.zero;
-        targetDir = InputHandler.Instance.move.y * Camera.main.transform.forward;
-        targetDir += InputHandler.Instance.move.x * Camera.main.transform.right;
-        targetDir.y = 0;
-        targetDir.Normalize();
-        player.moveDir = targetDir;
-    }
+    // protected void SetPlayerMoveDirection()
+    // {
+    //     Vector3 targetDir = Vector3.zero;
+    //     targetDir = InputHandler.Instance.move.y * Camera.main.transform.forward;
+    //     targetDir += InputHandler.Instance.move.x * Camera.main.transform.right;
+    //     targetDir.y = 0;
+    //     targetDir.Normalize();
+    //     player.moveDir = targetDir;
+    // }
 
     private void SpeedUp()
     {
@@ -84,6 +100,41 @@ public class PlayerWalkState : PlayerMoveState
     private void Reset()
     {
         currentSpeed = 0;
+        hasTarget = false;
+        player.anim.SetBool("hasTarget", false);
     }
     #endregion
+
+    public override void AddCallback()
+    {
+        base.AddCallback();
+        InputHandler.Instance.dashStartCallback += StateCheckDash;
+    }
+    public override void RemoveCallback()
+    {
+        base.RemoveCallback();
+        InputHandler.Instance.dashStartCallback -= StateCheckDash;
+    }
+    #region callback
+    private void ToIdle()
+    {
+        if (InputHandler.Instance.isMoving == false)
+            stateMachine.ChangeState(stateMachine.GetState("Idle"));
+    }
+    private void StateCheckDash()
+    {
+        TimerManager.Instance.StartTimer(.2f, CheckDash, "Dash check");
+    }
+    private void CheckDash()
+    {
+        if (InputHandler.Instance.dashFlag)
+        {
+            stateMachine.ChangeState(stateMachine.GetState("Run"));
+        }
+        else
+        {
+            stateMachine.ChangeState(stateMachine.GetState("Dash"));
+        }
+    }
+    #endregion 
 }

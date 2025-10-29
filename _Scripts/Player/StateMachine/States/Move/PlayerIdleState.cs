@@ -10,7 +10,7 @@ public class PlayerIdleState : PlayerMoveState
     public override void Enter()
     {
         base.Enter();
-        player.anim.SetBool("isMoving", false);
+        SetMovingBool();
     }
 
     public override void AddCallback()
@@ -47,11 +47,11 @@ public class PlayerIdleState : PlayerMoveState
     {
         if (InputHandler.Instance.dashFlag)
         {
-            stateMachine.ChangeState(stateMachine.GetState("Dash"));
+            stateMachine.ChangeState(stateMachine.GetState("Run"));
         }
         else
         {
-            stateMachine.ChangeState(stateMachine.GetState("Run"));
+            stateMachine.ChangeState(stateMachine.GetState("Dash"));
         }
     }
 
