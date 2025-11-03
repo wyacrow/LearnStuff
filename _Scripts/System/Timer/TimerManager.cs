@@ -2,95 +2,100 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Utils
+
+public class TimerManager : Singleton<TimerManager>
 {
-    /// <summary>
-    /// Timer对象池管理类，用于管理Timer实例
-    /// </summary>
-    public class TimerManager : Singleton<TimerManager>
+    [SerializeField, Header("计时器最大数量")] private int timerCount = 10;
+    private Queue<GameTimer> notWorkTimers = new Queue<GameTimer>();
+    private List<GameTimer> isWorkingTimers = new List<GameTimer>();
+
+    protected void Start()
     {
-        private Queue<Timer> timerPool = new Queue<Timer>();
-        private List<Timer> activeTimers = new List<Timer>();
-
-        protected override void Awake()
+        for (int i = 0; i < timerCount; i++)
         {
-            base.Awake();
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private Timer GetTimer(string name)
-        {
-            Timer timer;
-            if (timerPool.Count > 0)
-            {
-                timer = timerPool.Dequeue();
-            }
-            else
-            {
-                GameObject timerGO = new GameObject(name + " Timer");
-                timerGO.transform.SetParent(transform);
-                timer = timerGO.AddComponent<Timer>();
-            }
-
-            activeTimers.Add(timer);
-            return timer;
-        }
-
-        private void ReturnTimer(Timer timer)
-        {
-            if (activeTimers.Contains(timer))
-            {
-                activeTimers.Remove(timer);
-                timer.ResetTimer();
-                timer.gameObject.SetActive(false);
-                timerPool.Enqueue(timer);
-            }
-        }
-
-        private void ReturnTimer(string name)
-        {
-            Timer timer = activeTimers.Find(t => t != null && t.timerID == name);
-            if (timer != null)
-                ReturnTimer(timer);
-        }
-
-        public Timer StartTimer(float duration, Action callback, string name)
-        {
-            Timer timer = GetTimer(name);
-            timer.gameObject.SetActive(true);
-            timer.Initialize(duration, callback, false, () => ReturnTimer(timer), name);
-            return timer;
-        }
-
-        public Timer StartLoopTimer(float interval, Action callback, string name)
-        {
-            Timer timer = GetTimer(name);
-            timer.gameObject.SetActive(true);
-            timer.Initialize(interval, callback, true, () => ReturnTimer(timer), name);
-            return timer;
-        }
-
-        public void StopTimer(Timer timer)
-        {
-            if (timer != null && activeTimers.Contains(timer))
-            {
-                timer.StopTimer();
-                ReturnTimer(timer);
-            }
-        }
-
-        public void ClearAllTimers()
-        {
-            foreach (var timer in new List<Timer>(activeTimers))
-            {
-                StopTimer(timer);
-            }
-        }
-
-        protected override void OnDestroy()
-        {
-            ClearAllTimers();
+            CreateTimer();
         }
     }
-    
+    private void Update()
+    {
+        UpdateTime();
+
+    }
+    private void CreateTimer()
+    {
+        var timer = new GameTimer();
+        notWorkTimers.Enqueue(timer);
+    }
+
+
+    public void GetOneTimer(float timer, Action action)
+    {
+        if (notWorkTimers.Count == 0) { CreateTimer(); }
+        GameTimer gameTimer = null;
+        gameTimer = notWorkTimers.Dequeue();
+        gameTimer.StartTimer(false, timer, action);
+        isWorkingTimers.Add(gameTimer);
+    }
+
+    /// <returns></returns>
+    public GameTimer GetRealTimer(float time, Action action)
+    {
+        if (notWorkTimers.Count == 0) { CreateTimer(); }
+        GameTimer gameTimer = new GameTimer();
+        gameTimer = notWorkTimers.Dequeue();
+        gameTimer.StartTimer(true, time, action);
+        isWorkingTimers.Add(gameTimer);
+        return gameTimer;
+
+    }
+    public GameTimer GetTimer(float time, Action action)
+    {
+        if (notWorkTimers.Count == 0) { CreateTimer(); }
+        GameTimer gameTimer = new GameTimer();
+        gameTimer = notWorkTimers.Dequeue();
+        gameTimer.StartTimer(false, time, action);
+        isWorkingTimers.Add(gameTimer);
+        return gameTimer;
+
+    }
+    /// <summary>
+    /// ���ⲿ�ṩһ�����ټ�ʱ���ķ���
+    /// </summary>
+    /// <param name="gameTimer"></param>
+    public void UnregisterTimer(GameTimer gameTimer)
+    {
+        if (gameTimer == null) { return; }
+        //�ǹ�����ʱ�����ܱ����٣���Ϊ���ܻ�ע�������¼�
+        if (gameTimer.TimerStation != TimerStation.DoWorking) { return; }
+        gameTimer.InitTimer();
+        isWorkingTimers.Remove(gameTimer);
+        notWorkTimers.Enqueue(gameTimer);
+    }
+    /// <summary>
+    /// �ƶ�WorkingTimer�ļ�ʱ�������Լ�������ɹ�����Timer
+    /// </summary>
+    private void UpdateTime()
+    {
+        if (isWorkingTimers.Count == 0) { return; }
+        for (int i = 0; i < isWorkingTimers.Count; i++)
+        {
+            if (isWorkingTimers[i].TimerStation == TimerStation.DoWorking)
+            {
+                if (!isWorkingTimers[i].IsRealTime)
+                {
+                    isWorkingTimers[i].UpdateTimer();
+                }
+                else
+                {
+                    isWorkingTimers[i].UpdateRealTimer();
+                }
+            }
+            else if (isWorkingTimers[i].TimerStation == TimerStation.DoneWorked)
+            {
+                isWorkingTimers[i].InitTimer();
+                notWorkTimers.Enqueue(isWorkingTimers[i]);
+                isWorkingTimers.Remove(isWorkingTimers[i]);
+            }
+        }
+    }
 }

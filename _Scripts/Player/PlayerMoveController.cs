@@ -26,7 +26,6 @@ public class PlayerMoveController : MonoBehaviour
                 frameTranslation = frameTranslation.normalized * limitSpeedMagnitude;
             }
         }
-        Debug.Log("frame " + frameTranslation);
         characterController.Move(frameTranslation);
     }
     public void SetVelocityThreshold(float speed)

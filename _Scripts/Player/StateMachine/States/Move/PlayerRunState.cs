@@ -62,7 +62,7 @@ public class PlayerRunState : PlayerMoveState
     }
     private void StateCheckDash()
     {
-        TimerManager.Instance.StartTimer(.2f, CheckDash, "Dash check");
+        TimerManager.Instance.GetTimer(.2f, CheckDash);
     }
     private void CheckDash()
     {

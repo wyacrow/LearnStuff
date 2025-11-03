@@ -954,7 +954,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 861015785}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0000916993, y: 0.996764, z: -0.080375366, w: 0.0011371963}
+  m_LocalRotation: {x: 0.00009170015, y: 0.996764, z: -0.08037538, w: 0.0011372067}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1366,7 +1366,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1180322561}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000071053815, y: 0.99805814, z: -0.062279392, w: 0.0011386726}
+  m_LocalRotation: {x: 0.000071054514, y: 0.99805814, z: -0.0622794, w: 0.0011386839}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2104,7 +2104,7 @@ Transform:
   m_GameObject: {fileID: 1482670073}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.003033534, y: 1.7260001, z: 1.3399968}
+  m_LocalPosition: {x: -0.0030335323, y: 1.7260001, z: 1.3399968}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2299,6 +2299,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   anim: {fileID: 0}
   moveDir: {x: 0, y: 0, z: 0}
+  animHandler: {fileID: 0}
   playerMoveStateMachine:
     playerStates:
     - {fileID: 11400000, guid: 86b35f3a782b39b4a9cbf51424b01a32, type: 2}
@@ -2306,6 +2307,30 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 9572451b9d0598741916ac5d4e282e8b, type: 2}
     - {fileID: 11400000, guid: eb8827cd3e1d30443be4f0a002444081, type: 2}
     defaultState: {fileID: 11400000, guid: 86b35f3a782b39b4a9cbf51424b01a32, type: 2}
+    animationGroups:
+    - name: UnArmed
+      animationNames:
+      - Walk
+      - Run_to_stop
+      - Run
+      - Rolling
+      - Idle
+      animationClips:
+      - {fileID: -203655887218126122, guid: 24da19f6b81f03f488bf409f0195ec8f, type: 3}
+      - {fileID: -203655887218126122, guid: eae98b3bb8e8c7345af0d0bc3bec3196, type: 3}
+      - {fileID: -203655887218126122, guid: fd92e1cccba09e542987ef4ee7939217, type: 3}
+      - {fileID: -203655887218126122, guid: 676cf46ba091e9041b0d0a4a051d65af, type: 3}
+      - {fileID: -203655887218126122, guid: f8086ab952b01c74395070644aa8daac, type: 3}
+    - name: SwordAndShield
+      animationNames:
+      - Walk
+      - Run
+      - Idle
+      animationClips:
+      - {fileID: -203655887218126122, guid: e18df758b4499174d82e78cb7092cde2, type: 3}
+      - {fileID: -203655887218126122, guid: 95a4a2648f87e8b40856770bda93b4cb, type: 3}
+      - {fileID: -203655887218126122, guid: bca913253544644478a0a95597857eaf, type: 3}
+    currentSet: 0
 --- !u!114 &1775192662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2421,8 +2446,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1857283371}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000026052836, y: 0.99973875, z: -0.022828003, w: 0.0011409683}
-  m_LocalPosition: {x: 0.00010526832, y: -0.20794415, z: -0.046499968}
+  m_LocalRotation: {x: 0.0001218204, y: 0.9942826, z: -0.106774874, w: 0.0011343858}
+  m_LocalPosition: {x: -0.000011540949, y: 0.02429986, z: 0.0050979853}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

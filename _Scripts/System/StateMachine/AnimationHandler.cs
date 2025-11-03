@@ -1,12 +1,55 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+public class AnimationClipOverrides : List<KeyValuePair<AnimationClip, AnimationClip>>
+{
+    public AnimationClipOverrides(int capacity) : base(capacity) {}
+
+    public AnimationClip this[string name]
+    {
+        get { return this.Find(x => x.Key.name.Equals(name)).Value; }
+        set
+        {
+            int index = this.FindIndex(x => x.Key.name.Equals(name));
+            if (index != -1)
+                this[index] = new KeyValuePair<AnimationClip, AnimationClip>(this[index].Key, value);
+        }
+    }
+}
+[Serializable]
+public class AnimationGroup
+{
+    public string name;
+    public List<string> animationNames;
+    public List<AnimationClip> animationClips;
+}
 public class AnimationHandler : MonoBehaviour
 {
     public Animator anim;
+    protected AnimatorOverrideController animatorOverrideController;
+    protected AnimationClipOverrides clipOverrides;
     public Player player;
     public float speedModifier = 1f;
+    private void Start()
+    {
+        anim = GetComponent<Animator>();
+        animatorOverrideController = new AnimatorOverrideController(anim.runtimeAnimatorController);
+        anim.runtimeAnimatorController = animatorOverrideController;
+
+        clipOverrides = new AnimationClipOverrides(animatorOverrideController.overridesCount);
+        animatorOverrideController.GetOverrides(clipOverrides);
+    }
+    public void RebindAnimationSet(AnimationGroup overrideGroup)
+    {
+        for(int i = 0;i < overrideGroup.animationNames.Count; i++)
+        {
+            Debug.Log(overrideGroup.animationNames[i]);
+            clipOverrides[overrideGroup.animationNames[i]] = overrideGroup.animationClips[i];
+        }
+        animatorOverrideController.ApplyOverrides(clipOverrides);
+    }
     void OnAnimatorMove()
     {
         Vector3 deltaPosition = anim.deltaPosition;

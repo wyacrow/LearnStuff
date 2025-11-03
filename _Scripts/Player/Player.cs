@@ -6,18 +6,27 @@ public class Player : MonoBehaviour
 {
     public Animator anim;
     public Vector3 moveDir;
+    public AnimationHandler animHandler;
     private PlayerMoveController moveController;
     [SerializeField]
     private PlayerMoveStateMachine playerMoveStateMachine;
     void Start()
     {
         moveController = GetComponent<PlayerMoveController>();
+        animHandler = GetComponentInChildren<AnimationHandler>();
         anim = GetComponentInChildren<Animator>();
         playerMoveStateMachine.InitPlayer(this);
     }
     void Update()
     {
-        MoveControl();
+        moveController.ResetFrameTranslation();
+        // 一般在Move状态机中积累帧内移动向量
+        playerMoveStateMachine.Update();
+    }
+
+    void LateUpdate()
+    {
+        moveController.DoTranslation();
     }
 
     public void OnAnimationExitEvent()
@@ -25,12 +34,6 @@ public class Player : MonoBehaviour
         playerMoveStateMachine.currentState.OnAnimationExitEvent();
     }
     #region Frame Movement
-    private void MoveControl()
-    {
-        moveController.DoTranslation();
-        moveController.ResetFrameTranslation();
-        playerMoveStateMachine.Update();
-    }
     public void AddTranslation(float diredAmount)
     {
         AddTranslation(moveDir * Time.deltaTime * diredAmount);

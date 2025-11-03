@@ -9,7 +9,7 @@ public class PlayerStateMachine : StateMachine
     public List<PlayerState> playerStates;
     public Dictionary<string, PlayerState> stateDic = new();
     public PlayerState defaultState;
-    private Player player;
+    protected Player player;
     public virtual void InitPlayer(Player _player)
     {
         player = _player;

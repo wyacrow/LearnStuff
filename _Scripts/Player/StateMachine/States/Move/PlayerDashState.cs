@@ -28,7 +28,6 @@ public class PlayerDashState : PlayerMoveState
     {
         base.FrameUpdate();
         float velocity = VelocityControl();
-        Debug.Log(velocity);
         player.AddTranslation(velocity);
     }
     public override void LogicUpdate()
