@@ -1,13 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using Utils;
-[CreateAssetMenu(fileName = "Run", menuName = "PlayerStates/Run")]
+[CreateAssetMenu(fileName = "Run", menuName = "PlayerStates/Move/Run")]
 [Serializable]
 public class PlayerRunState : PlayerMoveState
 {
-    public float RunningSpeed = 5f;  
+    public float RunningSpeed = 5f;
+    private GameTimer timer;
     public override void Enter()
     {
         base.Enter();
@@ -18,6 +20,7 @@ public class PlayerRunState : PlayerMoveState
     public override void Exit()
     {
         base.Exit();
+        TimerManager.Instance.UnregisterTimer(timer);
     }
     public override void FrameUpdate()
     {
@@ -26,6 +29,10 @@ public class PlayerRunState : PlayerMoveState
     }
     private void TargetlessMove()
     {
+        if (player.isBusy)
+        {
+            return;
+        }
         SetPlayerMoveDirection();
         DoFreeRotate();
         player.AddTranslation(RunningSpeed);
@@ -44,7 +51,6 @@ public class PlayerRunState : PlayerMoveState
     public override void OnAnimationExitEvent()
     {
         base.OnAnimationExitEvent();
-        ToIdle();
     }
     public override void OnAnimationTranslateEvent(IState state)
     {
@@ -62,15 +68,11 @@ public class PlayerRunState : PlayerMoveState
     }
     private void StateCheckDash()
     {
-        TimerManager.Instance.GetTimer(.2f, CheckDash);
+        timer = TimerManager.Instance.GetTimer(.2f, CheckDash);
     }
     private void CheckDash()
     {
-        if (InputHandler.Instance.dashFlag)
-        {
-            stateMachine.ChangeState(stateMachine.GetState("Run"));
-        }
-        else
+        if (!InputHandler.Instance.dashFlag)
         {
             stateMachine.ChangeState(stateMachine.GetState("Dash"));
         }

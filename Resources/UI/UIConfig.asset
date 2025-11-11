@@ -19,3 +19,6 @@ MonoBehaviour:
   - name: UICluePanel
     path: UICluePanel
     prefab: {fileID: 4821258389183149858, guid: 6499c65af4e63314a9184aca14728966, type: 3}
+  - name: UIInventory
+    path: Inventory/UIInventory
+    prefab: {fileID: 468329902574949460, guid: 5d34500dad1058340b65c705f921fd94, type: 3}

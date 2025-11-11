@@ -7,6 +7,8 @@ using UnityEngine;
 public class PlayerState : ScriptableObject, IState
 {
     public string stateName;
+    [Tooltip("只能通过动画结束解锁状态跳转")]
+    public bool isInterruptable = true;
     protected Player player;
     protected PlayerStateMachine stateMachine;
     public virtual void Init(Player _player, PlayerStateMachine _stateMachine)
@@ -17,6 +19,10 @@ public class PlayerState : ScriptableObject, IState
     public virtual void Enter()
     {
         AddCallback();
+        if (!isInterruptable)
+        {
+            player.SetBusy(true);
+        }
     }
     public virtual void Exit()
     {
@@ -35,7 +41,10 @@ public class PlayerState : ScriptableObject, IState
 
     public virtual void OnAnimationExitEvent()
     {
-
+        if (!isInterruptable)
+        {
+            player.SetBusy(false);
+        }
     }
 
     public virtual void OnAnimationTranslateEvent(IState state)

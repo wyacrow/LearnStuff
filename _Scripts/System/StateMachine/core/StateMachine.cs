@@ -14,7 +14,7 @@ public class StateMachine
         currentState.LogicUpdate();
         currentState.FrameUpdate();
     }
-    public void ChangeState(IState nextState)
+    public virtual void ChangeState(IState nextState)
     {
         currentState.Exit();
         currentState = nextState;

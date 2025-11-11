@@ -3,10 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Utils;
-[CreateAssetMenu(fileName = "PlayerIdleState", menuName = "PlayerStates/Idle")]
+[CreateAssetMenu(fileName = "PlayerIdleState", menuName = "PlayerStates/Move/Idle")]
 [Serializable]
 public class PlayerIdleState : PlayerMoveState
 {
+    private GameTimer timer;
     public override void Enter()
     {
         base.Enter();
@@ -28,6 +29,7 @@ public class PlayerIdleState : PlayerMoveState
     public override void Exit()
     {
         base.Exit();
+        TimerManager.Instance.UnregisterTimer(timer);
     }
     public override void FrameUpdate()
     {
@@ -40,7 +42,7 @@ public class PlayerIdleState : PlayerMoveState
 
     private void StateCheckDash()
     {
-        TimerManager.Instance.GetTimer(.2f, CheckDash);
+        timer = TimerManager.Instance.GetTimer(.2f, CheckDash);
     }
 
     private void CheckDash()

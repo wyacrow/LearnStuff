@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Utils;
-[CreateAssetMenu(fileName = "PlayerWalkState", menuName = "PlayerStates/Walk")]
+[CreateAssetMenu(fileName = "PlayerWalkState", menuName = "PlayerStates/Move/Walk")]
 [Serializable]
 public class PlayerWalkState : PlayerMoveState
 {
@@ -12,17 +12,20 @@ public class PlayerWalkState : PlayerMoveState
     public float walkSpeed = 2f;
     private float currentSpeed = 0;
     private bool hasTarget = false;
+    private GameTimer timer;
     public override void Enter()
     {
         base.Enter();
         Reset();
         player.SetVelocityThreshold(walkSpeed);
         SetMovingBool();
+        player.anim.CrossFadeInFixedTime("Walk", 0.2f);
     }
 
     public override void Exit()
     {
         base.Exit();
+        TimerManager.Instance.UnregisterTimer(timer);
     }
     public override void FrameUpdate()
     {
@@ -34,6 +37,10 @@ public class PlayerWalkState : PlayerMoveState
     }
     private void TargetlessMove()
     {
+        if (player.isBusy)
+        {
+            return;
+        }
         SetPlayerMoveDirection();
         DoFreeRotate();
         SpeedUp();
@@ -123,7 +130,7 @@ public class PlayerWalkState : PlayerMoveState
     }
     private void StateCheckDash()
     {
-        TimerManager.Instance.GetTimer(.2f, CheckDash);
+        timer = TimerManager.Instance.GetTimer(.2f, CheckDash);
     }
     private void CheckDash()
     {

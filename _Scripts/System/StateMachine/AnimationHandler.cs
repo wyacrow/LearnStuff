@@ -45,7 +45,6 @@ public class AnimationHandler : MonoBehaviour
     {
         for(int i = 0;i < overrideGroup.animationNames.Count; i++)
         {
-            Debug.Log(overrideGroup.animationNames[i]);
             clipOverrides[overrideGroup.animationNames[i]] = overrideGroup.animationClips[i];
         }
         animatorOverrideController.ApplyOverrides(clipOverrides);
@@ -62,5 +61,15 @@ public class AnimationHandler : MonoBehaviour
         }
         // 如果需要应用根运动的旋转
         transform.rotation *= anim.deltaRotation;
+    }
+
+    // AnimEvents 用于手动关键帧事件添加
+    private void EnableWeaponCollider()
+    {
+        SystemManager.Instance.weaponManager.EnableWeaponCollider();
+    }
+    private void DisableWeaponCollider()
+    {
+        SystemManager.Instance.weaponManager.DisableCollider();
     }
 }

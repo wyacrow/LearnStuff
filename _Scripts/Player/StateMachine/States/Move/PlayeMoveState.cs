@@ -22,11 +22,6 @@ public class PlayerMoveState : PlayerState
     public override void LogicUpdate()
     {
         base.LogicUpdate();
-        if (Input.GetKeyDown(KeyCode.R))
-        {
-            PlayerMoveStateMachine moveMachine = stateMachine as PlayerMoveStateMachine;
-            moveMachine.SetMovementAnimGroup(PlayerMoveStateMachine.MovementSet.SwordAndShield);
-        }
     }
     protected float inputAngle;
     protected float finalAngle;
@@ -55,6 +50,11 @@ public class PlayerMoveState : PlayerState
     protected void SetMovingBool()
     {
         player.anim.SetBool("isMoving", InputHandler.Instance.isMoving);
+    }
+
+    public override void OnAnimationExitEvent()
+    {
+        base.OnAnimationExitEvent();
     }
 
 }

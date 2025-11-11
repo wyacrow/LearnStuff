@@ -1,7 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
-
+[Serializable]
 public class PlayerCombatStateMachine : PlayerStateMachine
 {
     public override void InitPlayer(Player _player)

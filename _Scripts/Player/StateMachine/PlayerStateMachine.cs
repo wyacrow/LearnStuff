@@ -32,4 +32,17 @@ public class PlayerStateMachine : StateMachine
             return null;
         }
     }
+
+    public void SetAnimGroup(AnimationGroup animGroup)
+    {
+        player.animHandler.RebindAnimationSet(animGroup);
+    }
+    public override void ChangeState(IState nextState)
+    {
+        PlayerState nexPlayerState = nextState as PlayerState;
+        // 能打断的动画状态不会被触发
+        if (player.isBusy && !nexPlayerState.isInterruptable)
+            return;
+        base.ChangeState(nextState);
+    }
 }

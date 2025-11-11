@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Utils;
-[CreateAssetMenu(fileName = "Dash", menuName = "PlayerStates/Dash")]
+[CreateAssetMenu(fileName = "Dash", menuName = "PlayerStates/Move/Dash")]
 [Serializable]
 public class PlayerDashState : PlayerMoveState
 {
@@ -27,8 +27,8 @@ public class PlayerDashState : PlayerMoveState
     public override void FrameUpdate()
     {
         base.FrameUpdate();
-        float velocity = VelocityControl();
-        player.AddTranslation(velocity);
+        // float velocity = VelocityControl();
+        // player.AddTranslation(velocity);
     }
     public override void LogicUpdate()
     {

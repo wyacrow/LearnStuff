@@ -11,7 +11,6 @@ public class UIPanel : MonoBehaviour, IPanel
     public virtual void OnShow()
     {
         isvisible = true;
-        gameObject.SetActive(true);
     }
 
     public virtual void OnHide()
@@ -36,14 +35,17 @@ public class UIPanel : MonoBehaviour, IPanel
         if (panel != null)
         {
             if (m_panels == null)
-                m_panels = new ();
-            m_panels.Add(name, panel);
-        }
-        else
-        {
-            panel = m_panels[name];
-            panel.OnShow();
-        }
+                m_panels = new Dictionary<string, UIPanel>();
+            
+            if (!m_panels.ContainsKey(name))
+            {
+                m_panels.Add(name, panel);
+            }
+            else
+            {
+                panel.OnShow();
+            }
+        }  
     }
 
     public void OpenPanel(string name)
